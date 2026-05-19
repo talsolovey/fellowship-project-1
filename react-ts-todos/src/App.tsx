@@ -9,7 +9,8 @@ interface Todo {
 
 function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
-  const [newTodo, setNewTodo] = useState('');
+  const [newTodo, setNewTodo] = useState<string>("");
+  const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
 
   const handleAddTodo = (event: FormEvent<HTMLFormElement>) => { 
     event.preventDefault(); // prevent default page reload 
@@ -28,6 +29,12 @@ function App() {
     setTodos(prevTodo => prevTodo.map(todo => todo.id === id ? { ...todo, completed: !todo.completed } : todo));
   }
 
+  const filteredTodos = todos.filter(todo => {
+    if (filter === "active") return !todo.completed;
+    if (filter === "completed") return todo.completed
+    return true; // all todos
+  });
+
   return (
     <div> 
       <h1>Todos App</h1>
@@ -41,15 +48,15 @@ function App() {
       </form>
     
       <div>
-        <button>All</button>
-        <button>Active</button>
-        <button>Completed</button>
+        <button onClick={() => setFilter("all")}>All</button>
+        <button onClick={() => setFilter("active")}>Active</button>
+        <button onClick={() => setFilter("completed")}>Completed</button>
       </div>
 
       <p>n items to complete</p>
       
       <ul>
-        {todos.map(todo => (
+        {filteredTodos.map(todo => (
           <li key={todo.id}>
             <input type="checkbox"
               checked={todo.completed}
