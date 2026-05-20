@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import type React from 'react';
 import './App.css'
 import TodoList from './TodoList';
 import TodoInput from './TodoInput';
 import TodoFilters from './TodoFilters';
+import { useTodos } from './hooks/useTodos';
 
 export interface Todo {
   id: string;
@@ -11,69 +13,29 @@ export interface Todo {
 }
 
 function App() {
-  const [todos, setTodos] = useState<Todo[]>([]); // todo list state
   const [newTodo, setNewTodo] = useState<string>(""); // controlled input for new todo
-  const [filter, setFilter] = useState<"all" | "active" | "completed">("all"); 
-  const [editingId, setEditingId] = useState<string | null>(null); // id of todo being edited
-  const [editingTitle, setEditingTitle] = useState<string>(""); // controlled edit input
 
-  const remainingTodosCount = todos.filter(todo => !todo.completed).length; // count computed every rerender
+  const { 
+    filteredTodos,
+    filter,
+    setFilter,
+    editingId,
+    editingTitle,
+    remainingTodosCount,
+    addTodo, deleteTodo,
+    completeTodo,
+    startEdit,
+    editingTitleChange,
+    saveEdit,
+    clearCompletedTodos,
+  } = useTodos();
 
   // create new todo list with added id
-  const handleAddTodo = (event: FormEvent<HTMLFormElement>) => { 
+  function handleAddTodo(event: React.FormEvent<HTMLFormElement>) { 
     event.preventDefault(); // prevent default page reload 
-    setTodos(prevTodo => [...prevTodo, {
-      id: crypto.randomUUID(),
-      title: newTodo,
-      completed: false }])
+    addTodo(newTodo);
     setNewTodo("");
   };
-  
-  // filter put todo given id
-  const handleDeleteTodo = (id: string) => {
-    setTodos(prevTodo => prevTodo.filter(todo => todo.id !== id));
-  }
-
-  // set todo.completed = true
-  const handleCompleteTodo = (id: string) => {
-    setTodos(prevTodo => prevTodo.map(todo => todo.id === id ? { ...todo, completed: !todo.completed } : todo));
-  }
-
-  // filter list based on category
-  const filteredTodos = todos.filter(todo => {
-    if (filter === "active") return !todo.completed;
-    if (filter === "completed") return todo.completed
-    return true; // all todos
-  });
-  
-  // Edit button -> sets editing id and controlled input
-  const handleStartEdit = (id: string, title: string) => {
-    setEditingId(id);
-    setEditingTitle(title);
-  }
-
-  // controlled input during edit
-  const handleEditingTitleChange = (title: string) => {
-    setEditingTitle(title);
-  }
-
-  // Save button -> replace edited todo with editedTitle
-  const handleSaveEdit = (id: string) => {
-    const trimmed = editingTitle.trim();
-    if (!trimmed) return;
-    setTodos(prevTodos =>
-      prevTodos.map(todo => (todo.id === id ? { ...todo, title: trimmed } : todo))
-    );
-
-    // reset editing states
-    setEditingId(null); 
-    setEditingTitle("");
-  }
-
-  // filter out completed todos
-  const handleClearCompletedTodos = () => {
-    setTodos(prevTodos => prevTodos.filter(todo => !todo.completed));
-  }
   
   return (
     <div> 
@@ -86,23 +48,24 @@ function App() {
       />
     
       <div>
-        <TodoFilters setFilter={setFilter} />
+        <TodoFilters
+          filter={filter}
+          setFilter={setFilter}
+          remainingTodosCount={remainingTodosCount}
+          clearCompletedTodos={clearCompletedTodos}
+        />
       </div>
 
-      <p>{remainingTodosCount} items to complete</p>
-      
       <TodoList
-        todos={filteredTodos}
+        todos={filteredTodos} // show todos based on filter category
         editingId={editingId}
         editingTitle={editingTitle}
-        onDelete={handleDeleteTodo}
-        onComplete={handleCompleteTodo}
-        onStartEdit={handleStartEdit}
-        onEditingTitleChange={handleEditingTitleChange}
-        onSaveEdit={handleSaveEdit}
+        onDelete={deleteTodo}
+        onComplete={completeTodo}
+        onStartEdit={startEdit}
+        onEditingTitleChange={editingTitleChange}
+        onSaveEdit={saveEdit}
       />
-
-      <button onClick={handleClearCompletedTodos}>Clear Completed Todos</button>
     </div>
     
   );
