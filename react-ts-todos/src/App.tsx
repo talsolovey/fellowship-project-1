@@ -1,115 +1,106 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
+import TodoList from './TodoList';
+import TodoInput from './TodoInput';
+import TodoFilters from './TodoFilters';
 
-interface Todo {
+export interface Todo {
   id: string;
   title: string;
   completed: boolean;
 }
 
 function App() {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [newTodo, setNewTodo] = useState<string>("");
-  const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
+  const [todos, setTodos] = useState<Todo[]>([]); // todo list state
+  const [newTodo, setNewTodo] = useState<string>(""); // controlled input for new todo
+  const [filter, setFilter] = useState<"all" | "active" | "completed">("all"); 
   const [editingId, setEditingId] = useState<string | null>(null); // id of todo being edited
   const [editingTitle, setEditingTitle] = useState<string>(""); // controlled edit input
 
-  const remainingTodosCount = todos.filter(todo => !todo.completed).length;
+  const remainingTodosCount = todos.filter(todo => !todo.completed).length; // count computed every rerender
 
-
+  // create new todo list with added id
   const handleAddTodo = (event: FormEvent<HTMLFormElement>) => { 
     event.preventDefault(); // prevent default page reload 
-    setTodos(prevTodo => [...prevTodo, { 
+    setTodos(prevTodo => [...prevTodo, {
       id: crypto.randomUUID(),
       title: newTodo,
       completed: false }])
     setNewTodo("");
   };
   
+  // filter put todo given id
   const handleDeleteTodo = (id: string) => {
     setTodos(prevTodo => prevTodo.filter(todo => todo.id !== id));
   }
 
+  // set todo.completed = true
   const handleCompleteTodo = (id: string) => {
     setTodos(prevTodo => prevTodo.map(todo => todo.id === id ? { ...todo, completed: !todo.completed } : todo));
   }
 
+  // filter list based on category
   const filteredTodos = todos.filter(todo => {
     if (filter === "active") return !todo.completed;
     if (filter === "completed") return todo.completed
     return true; // all todos
   });
+  
+  // Edit button -> sets editing id and controlled input
+  const handleStartEdit = (id: string, title: string) => {
+    setEditingId(id);
+    setEditingTitle(title);
+  }
 
-  const handleEditTodo = (id: string, newTitle: string) => {
-    setTodos(prevTodos => prevTodos.map(todo => todo.id === id ? { ...todo, title: newTitle } : todo));
-    setEditingId(null);
+  // controlled input during edit
+  const handleEditingTitleChange = (title: string) => {
+    setEditingTitle(title);
+  }
+
+  // Save button -> replace edited todo with editedTitle
+  const handleSaveEdit = (id: string) => {
+    const trimmed = editingTitle.trim();
+    if (!trimmed) return;
+    setTodos(prevTodos =>
+      prevTodos.map(todo => (todo.id === id ? { ...todo, title: trimmed } : todo))
+    );
+
+    // reset editing states
+    setEditingId(null); 
     setEditingTitle("");
   }
 
+  // filter out completed todos
   const handleClearCompletedTodos = () => {
     setTodos(prevTodos => prevTodos.filter(todo => !todo.completed));
   }
-
+  
   return (
     <div> 
       <h1>Todos App</h1>
 
-      <form onSubmit={handleAddTodo}>
-        <input
-          placeholder="Add a new todo"
-          value={newTodo}
-          onChange={(e) => setNewTodo(e.target.value)}/>
-        <button type="submit">Add</button>
-      </form>
+      <TodoInput
+        newTodo={newTodo}
+        setNewTodo={setNewTodo}
+        handleAddTodo={handleAddTodo}
+      />
     
       <div>
-        <button onClick={() => setFilter("all")}>All</button>
-        <button onClick={() => setFilter("active")}>Active</button>
-        <button onClick={() => setFilter("completed")}>Completed</button>
+        <TodoFilters setFilter={setFilter} />
       </div>
 
       <p>{remainingTodosCount} items to complete</p>
       
-      <ul>
-        {filteredTodos.map(todo => (
-          <li key={todo.id}>
-            <input type="checkbox"
-              checked={todo.completed}
-              onChange={() => handleCompleteTodo(todo.id)}/>
-            {editingId === todo.id ? (
-              <>
-                <input 
-                  type="text"
-                  value={editingTitle}
-                  onChange={(e) => setEditingTitle(e.target.value)}
-                />
-                <button
-                  onClick={() => {
-                    if (!editingTitle.trim()) return;
-                    handleEditTodo(todo.id, editingTitle.trim());
-                  }}
-                >
-                  Save
-                </button>
-            </>
-            ) : (
-              <>
-              {todo.title}
-              <button 
-                onClick={() => {
-                  setEditingId(todo.id);
-                  setEditingTitle(todo.title);
-                }}
-              >
-                Edit
-              </button>
-            </>
-            )}
-
-            <button onClick={() => handleDeleteTodo(todo.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+      <TodoList
+        todos={filteredTodos}
+        editingId={editingId}
+        editingTitle={editingTitle}
+        onDelete={handleDeleteTodo}
+        onComplete={handleCompleteTodo}
+        onStartEdit={handleStartEdit}
+        onEditingTitleChange={handleEditingTitleChange}
+        onSaveEdit={handleSaveEdit}
+      />
 
       <button onClick={handleClearCompletedTodos}>Clear Completed Todos</button>
     </div>
