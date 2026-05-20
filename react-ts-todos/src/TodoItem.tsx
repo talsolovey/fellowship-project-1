@@ -1,4 +1,4 @@
-import type { Todo } from './App';
+import type { Todo } from './types';
 
 interface TodoItemProps {
     todo: Todo;
@@ -33,7 +33,7 @@ export default function TodoItem({ todo, editingId, editingTitle, onDelete, onCo
     </>
     ) : (
       <>
-      {todo.title}
+      <span>{todo.title}</span>
       <button onClick={() => onStartEdit(todo.id, todo.title)}>
         Edit
       </button>
