@@ -11,6 +11,8 @@ function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [newTodo, setNewTodo] = useState<string>("");
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
+  const [editingId, setEditingId] = useState<string | null>(null); // id of todo being edited
+  const [editingTitle, setEditingTitle] = useState<string>(""); // controlled edit input
 
   const handleAddTodo = (event: FormEvent<HTMLFormElement>) => { 
     event.preventDefault(); // prevent default page reload 
@@ -34,6 +36,17 @@ function App() {
     if (filter === "completed") return todo.completed
     return true; // all todos
   });
+
+  const handleEditTodo = (id: string, newTitle: string) => {
+    setTodos(prevTodos => prevTodos.map(todo => todo.id === id ? { ...todo, title: newTitle } : todo));
+    setEditingId(null);
+    setEditingTitle("");
+  }
+
+  const handleClearCompletedTodos = () => {
+    setTodos(prevTodos => prevTodos.filter(todo => !todo.completed));
+  }
+
 
   return (
     <div> 
@@ -61,14 +74,42 @@ function App() {
             <input type="checkbox"
               checked={todo.completed}
               onChange={() => handleToggleTodo(todo.id)}/>
-            <span>{todo.title}</span>
-            <button>Edit</button>
+            {editingId === todo.id ? (
+              <>
+                <input 
+                  type="text"
+                  value={editingTitle}
+                  onChange={(e) => setEditingTitle(e.target.value)}
+                />
+                <button
+                  onClick={() => {
+                    if (!editingTitle.trim()) return;
+                    handleEditTodo(todo.id, editingTitle.trim());
+                  }}
+                >
+                  Save
+                </button>
+            </>
+            ) : (
+              <>
+              {todo.title}
+              <button 
+                onClick={() => {
+                  setEditingId(todo.id);
+                  setEditingTitle(todo.title);
+                }}
+              >
+                Edit
+              </button>
+            </>
+            )}
+
             <button onClick={() => handleDeleteTodo(todo.id)}>Delete</button>
           </li>
         ))}
       </ul>
 
-      <button>Clear Completed</button>
+      <button onClick={handleClearCompletedTodos}>Clear Completed Todos</button>
     </div>
     
   );
