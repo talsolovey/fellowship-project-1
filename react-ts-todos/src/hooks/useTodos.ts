@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Todo } from "../App";
+import type { Todo } from "../types";
 import { useLocalStorage } from "./useLocalStorage";
 
 export function useTodos() {

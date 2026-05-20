@@ -6,11 +6,7 @@ import TodoInput from './TodoInput';
 import TodoFilters from './TodoFilters';
 import { useTodos } from './hooks/useTodos';
 
-export interface Todo {
-  id: string;
-  title: string;
-  completed: boolean;
-}
+
 
 function App() {
   const [newTodo, setNewTodo] = useState<string>(""); // controlled input for new todo
