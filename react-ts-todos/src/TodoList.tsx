@@ -13,9 +13,13 @@ interface TodoListProps {
 }
 
 export default function TodoList({ todos, editingId, editingTitle, onDelete, onComplete, onStartEdit, onEditingTitleChange, onSaveEdit }: TodoListProps) {
-    return (
+    if (todos.length === 0) {
+        return <p>No todos to show</p>; // show message if no todos
+    }
+
+    return (  
         <ul>
-            {todos.map(todo => (
+            {todos.map((todo: Todo) => (
                 <TodoItem
                     key={todo.id}
                     todo={todo}
