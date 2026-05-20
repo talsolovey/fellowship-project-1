@@ -14,6 +14,9 @@ function App() {
   const [editingId, setEditingId] = useState<string | null>(null); // id of todo being edited
   const [editingTitle, setEditingTitle] = useState<string>(""); // controlled edit input
 
+  const remainingTodosCount = todos.filter(todo => !todo.completed).length;
+
+
   const handleAddTodo = (event: FormEvent<HTMLFormElement>) => { 
     event.preventDefault(); // prevent default page reload 
     setTodos(prevTodo => [...prevTodo, { 
@@ -27,7 +30,7 @@ function App() {
     setTodos(prevTodo => prevTodo.filter(todo => todo.id !== id));
   }
 
-  const handleToggleTodo = (id: string) => {
+  const handleCompleteTodo = (id: string) => {
     setTodos(prevTodo => prevTodo.map(todo => todo.id === id ? { ...todo, completed: !todo.completed } : todo));
   }
 
@@ -47,7 +50,6 @@ function App() {
     setTodos(prevTodos => prevTodos.filter(todo => !todo.completed));
   }
 
-
   return (
     <div> 
       <h1>Todos App</h1>
@@ -66,14 +68,14 @@ function App() {
         <button onClick={() => setFilter("completed")}>Completed</button>
       </div>
 
-      <p>n items to complete</p>
+      <p>{remainingTodosCount} items to complete</p>
       
       <ul>
         {filteredTodos.map(todo => (
           <li key={todo.id}>
             <input type="checkbox"
               checked={todo.completed}
-              onChange={() => handleToggleTodo(todo.id)}/>
+              onChange={() => handleCompleteTodo(todo.id)}/>
             {editingId === todo.id ? (
               <>
                 <input 
