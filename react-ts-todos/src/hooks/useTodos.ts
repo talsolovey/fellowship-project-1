@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { Todo } from "../App";
+import { useLocalStorage } from "./useLocalStorage";
 
 export function useTodos() {
-      const [todos, setTodos] = useState<Todo[]>([]); // todo list state
+      const [todos, setTodos] = useLocalStorage<Todo[]>("todos", []); // todo list state
       const [filter, setFilter] = useState<"all" | "active" | "completed">("all"); 
       const [editingId, setEditingId] = useState<string | null>(null); // id of todo being edited
       const [editingTitle, setEditingTitle] = useState<string>(""); // controlled edit input
@@ -10,7 +11,7 @@ export function useTodos() {
     const remainingTodosCount = todos.filter(todo => !todo.completed).length; // count computed every rerender
 
     // filter list based on category
-    const filteredTodos = todos.filter(todo => {
+    const filteredTodos = todos.filter((todo: Todo) => {
         if (filter === "active") return !todo.completed;
         if (filter === "completed") return todo.completed
         return true; // all todos
@@ -21,7 +22,7 @@ export function useTodos() {
         const trimmed = title.trim();
         if (!trimmed) return;
         
-        setTodos(prevTodo => [...prevTodo, {
+        setTodos((prevTodos: Todo[]) => [...prevTodos, {
             id: crypto.randomUUID(),
             title: trimmed,
             completed: false
