@@ -13,7 +13,7 @@ interface TodoItemProps {
 
 export default function TodoItem({ todo, editingId, editingTitle, onDelete, onComplete, onStartEdit, onEditingTitleChange, onSaveEdit }: TodoItemProps) {
   return (
-    <li key={todo.id}>
+    <li>
     <input type="checkbox"
       checked={todo.completed}
       onChange={() => onComplete(todo.id)}/>

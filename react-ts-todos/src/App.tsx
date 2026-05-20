@@ -7,7 +7,6 @@ import TodoFilters from './TodoFilters';
 import { useTodos } from './hooks/useTodos';
 
 
-
 function App() {
   const [newTodo, setNewTodo] = useState<string>(""); // controlled input for new todo
 
